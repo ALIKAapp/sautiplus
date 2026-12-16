@@ -382,7 +382,7 @@ img.avatar{object-fit:cover;background:var(--surface-2)}
     <div class="seg" data-langs><button data-lang="sw">Kiswahili</button><button data-lang="en">English</button></div>
   </div>
   <div class="bal">
-    <div class="bal-top"><b id="balTime">0:10</b><span id="balPlan"></span></div>
+    <div class="bal-top"><b id="balTime">0:30</b><span id="balPlan"></span></div>
     <div class="bar"><i id="balBar" style="width:100%"></i></div>
     <button class="gold-btn" id="buyBtn" data-i18n="buy"></button>
   </div>
@@ -542,12 +542,12 @@ img.avatar{object-fit:cover;background:var(--surface-2)}
 /* ============ CONFIG ============
    API = the app's online server (Supabase Edge Function, see supabase/functions/api). All keys live there, none in this file.
    The same address works in the browser and inside the Android app. */
-const CONFIG = { API: "https://zvsphyuxyidxarimngbr.supabase.co/functions/v1/api", CHARS_PER_SEC: 15, TRIAL_SECONDS: 10, REFRESH_EVERY_MS: 120000 };
+const CONFIG = { API: "https://zvsphyuxyidxarimngbr.supabase.co/functions/v1/api", CHARS_PER_SEC: 15, TRIAL_SECONDS: 30, REFRESH_EVERY_MS: 120000 };
 const NATIVE = !!window.Capacitor?.isNativePlatform?.(); // true inside the Android app
 // Version of these screens. Raise it before every `npm run publish`: phones download the new screens when it is higher than theirs.
-const WEB_VERSION = "1.6.3";
+const WEB_VERSION = "1.7.0";
 // The SautiPlus website. It also holds app/version.json, which tells the app about updates.
-const SITE = "https://alikaapp.github.io/sautiplus";
+const SITE = "https://sautiplus.co.tz";
 
 // lang = the language the voice reads. Kiswahili voices come first: they are the main product.
 // Which ElevenLabs voice each one uses is set on the server (VOICES in supabase/functions/api/index.ts).
@@ -588,7 +588,8 @@ const PLANS = [
   { id:"pro",      name:"Pro",      price:75000,  sec:1800, clones:6 },
   { id:"business", name:"Business", price:200000, sec:6000, clones:15 },
 ];
-const PAYS = ["M-Pesa","Mixx by Yas","Airtel Money","HaloPesa"];
+// Customers pay through a chat on this WhatsApp number (the app opens it with the message already written).
+const WA_NUMBER = "255689417045", WA_SHOWN = "0689\u00a0417\u00a0045";
 // Test scripts on the new-chat screen. Each one is free the first time a user tries it (doesn't use their balance).
 const TESTS = {
   sw: [
@@ -616,33 +617,33 @@ const isFreeTest = text => { const i = testIndex(text); return i>=0 && !S.freeTe
 const T = {
   sw: {
     openMenu:"Fungua menyu", chooseVoice:"Chagua sauti", newVO:"Sauti mpya", menu:"Menyu", close:"Funga",
-    heroTitle:"Andika mswada na upate sauti halisi",
-    placeholder:"Andika mswada wako hapa…", scriptAria:"Mswada wa kusomwa",
+    heroTitle:"Andika script na upate sauti halisi",
+    placeholder:"Andika script yako hapa…", scriptAria:"Script ya kusomwa",
     changeVoice:"Badilisha sauti", chooseExpr:"Chagua hisia", autoExpr:"Hisia za AI", autoExprAria:"Weka hisia kwa kila sentensi kiotomatiki",
     generate:"Tengeneza sauti", history:"Historia", language:"Lugha", buy:"Nunua kifurushi", logout:"Toka",
-    packages:"Vifurushi", trial:"Jaribio la bure", popular:"Maarufu",
+    packages:"Vifurushi", trial:"Jaribio la bure", popular:"Tunapendekeza",
     generating:v=>`Inatengeneza sauti ya ${v}…`,
     download:"Pakua", dlOk:"Pakua MP3", dlNo:"Itapatikana sauti halisi ikiunganishwa", redo:"Rudia", copy:"Nakili",
     histEmpty:"Sauti zako zitaonekana hapa.",
     balance:(b,p)=>`Salio: ${b} · ${p}`, willUse:x=>`≈ ${x} itatumika`,
     lowBal:(b,n)=>`Salio lako ni ${b}, sauti hii inahitaji ${n}. Chagua kifurushi kuendelea.`,
     genFail:"Sauti haikutengenezwa. Salio lako limerudishwa, jaribu tena.",
-    copied:"Mswada umenakiliwa", copyFail:"Imeshindikana kunakili", noSpeech:"Kivinjari hiki hakina sauti ya majaribio.",
+    copied:"Script imenakiliwa", copyFail:"Imeshindikana kunakili", noSpeech:"Kivinjari hiki hakina sauti ya majaribio.",
     voicesSw:"Sauti hizi zinasoma Kiswahili kwa matamshi sahihi.", voicesEn:"Sauti hizi zinasoma Kiingereza kwa matamshi asilia.",
     sample:"Sikiliza", stopSample:"Simamisha",
     unlimited:"Bila kikomo", fullAccess:"Ufikiaji kamili, bila kikomo",
-    agreeTo:"Nakubali", termsName:"Vigezo na Masharti", needTerms:"Kubali Vigezo na Masharti ili kufungua akaunti.", termsDate:"Imesasishwa: 10 Oktoba 2026",
+    agreeTo:"Nakubali", termsName:"Vigezo na Masharti", needTerms:"Kubali Vigezo na Masharti ili kufungua akaunti.", termsDate:"Imesasishwa: 16 Desemba 2026",
     terms:[
       ["1. Kuhusu masharti haya", "Unapofungua akaunti au kutumia SautiPlus AI, unakubali vigezo na masharti haya. Usipokubaliana nayo, tafadhali usitumie app."],
       ["2. Akaunti yako", "Toa taarifa sahihi (jina, barua pepe na namba ya simu) na utunze nenosiri lako. Wewe ndiye unayewajibika kwa kila kinachofanyika kwenye akaunti yako. Lazima uwe na miaka 18 au zaidi, au uwe na ruhusa ya mzazi au mlezi."],
       ["3. Matumizi yasiyoruhusiwa", "Usitumie SautiPlus kutengeneza sauti za udanganyifu au utapeli, matusi au chuki, kumchafua mtu, maudhui ya ngono yanayohusu watoto, habari za uongo, au chochote kinachovunja sheria. Usijifanye mtu mwingine bila ruhusa yake, na usijaribu kuvuruga au kutumia vibaya huduma."],
-      ["4. Miswada na sauti zako", "Miswada unayoandika ni mali yako. Unaweza kutumia sauti unazotengeneza kwa matumizi binafsi na ya kibiashara, mradi unafuata masharti haya. Wewe ndiye unayewajibika kwa unachokichapisha, ikiwemo kueleza kuwa sauti imetengenezwa na AI pale sheria inapotaka."],
+      ["4. Script na sauti zako", "Script unazoandika ni mali yako. Unaweza kutumia sauti unazotengeneza kwa matumizi binafsi na ya kibiashara, mradi unafuata masharti haya. Wewe ndiye unayewajibika kwa unachokichapisha, ikiwemo kueleza kuwa sauti imetengenezwa na AI pale sheria inapotaka."],
       ["5. Vifurushi na malipo", "Bei zinaonyeshwa ndani ya app kwa shilingi za Tanzania. Dakika zinaongezwa baada ya malipo yako kuthibitishwa. Dakika ulizonunua hazirudishiwi fedha, isipokuwa pale sheria inapotaka. Sauti ikishindwa kutengenezwa, salio lililotumika linarudishwa lenyewe."],
       ["6. Clone ya sauti", "Unaruhusiwa ku-clone sauti yako mwenyewe tu, au sauti ya mtu aliyekupa ruhusa ya maandishi. Utaombwa kukubali masharti ya clone kila unapoanza ku-clone sauti. Tunaweza kuondoa clone yoyote inayovunja masharti haya."],
-      ["7. Taarifa zako", "Tunahifadhi jina, barua pepe, namba ya simu na historia ya matumizi yako ili kuendesha huduma. Miswada yako na ujumbe wa msaada hutumwa kwa watoa huduma wetu wa teknolojia ya AI ili kutengeneza sauti na majibu. Tunatumia namba yako kuwasiliana nawe kuhusu akaunti na malipo. Hatuuzi taarifa zako."],
+      ["7. Taarifa zako", "Tunahifadhi jina, barua pepe, namba ya simu na historia ya matumizi yako ili kuendesha huduma. Script zako na ujumbe wa msaada hutumwa kwa watoa huduma wetu wa teknolojia ya AI ili kutengeneza sauti na majibu. Tunatumia namba yako kuwasiliana nawe kuhusu akaunti na malipo. Hatuuzi taarifa zako."],
       ["8. Huduma yenyewe", "Huduma inatolewa kama ilivyo. Tunaweza kuibadilisha, kuisimamisha kwa muda au kuiboresha. Sauti za AI zinaweza kukosea matamshi. Kwa kadiri sheria inavyoruhusu, hatuwajibiki kwa hasara zisizo za moja kwa moja zinazotokana na matumizi ya huduma."],
       ["9. Kusitisha", "Tunaweza kusimamisha au kufunga akaunti inayovunja masharti haya. Unaweza kuacha kutumia app wakati wowote."],
-      ["10. Mabadiliko na sheria", "Tunaweza kusasisha masharti haya; kuendelea kutumia app kunamaanisha umeyakubali. Masharti haya yanaongozwa na sheria za Jamhuri ya Muungano wa Tanzania. Kwa maswali, tumia Msaada wa live chat ndani ya app."],
+      ["10. Mabadiliko na sheria", "Tunaweza kusasisha masharti haya; kuendelea kutumia app kunamaanisha umeyakubali. Masharti haya yanaongozwa na sheria za Jamhuri ya Muungano wa Tanzania. Kwa maswali, tumia Msaada wa live chat ndani ya app, au WhatsApp 0689 417 045."],
     ],
     cloneTermsTitle:"Masharti ya clone ya sauti", cloneTermsIntro:"Kabla ya ku-clone sauti, thibitisha yafuatayo:",
     cloneTerms:[
@@ -659,7 +660,7 @@ const T = {
     cloneTitle:"Tengeneza sauti yako (clone)", cloneDesc:"Rekodi dakika 1, AI isome kwa sauti yako",
     cloneBadge:(used,n)=>`${used}/${n}`,
     cloneNeedPlan:"Kutengeneza sauti yako kunapatikana kwenye Starter (sauti 3), Pro (sauti 6) na Business (sauti 15).",
-    delTitle:"Futa ujumbe huu?", delGo:"Futa", delCancel:"Ghairi", deleted:"Imefutwa", delScript:"Mswada wako", delAudio:(v,d)=>`Sauti ya ${v}, ${d}. Faili la sauti litaondolewa kwenye simu hii.`,
+    delTitle:"Futa ujumbe huu?", delGo:"Futa", delCancel:"Ghairi", deleted:"Imefutwa", delScript:"Script yako", delAudio:(v,d)=>`Sauti ya ${v}, ${d}. Faili la sauti litaondolewa kwenye simu hii.`,
     myVoices:"Sauti zangu", myVoiceDesc:"Sauti yako (clone)", cloneDelete:"Futa", cloneDeleteAsk:n=>`Futa sauti "${n}"? Haiwezi kurudishwa.`, cloneDeleted:"Sauti imefutwa",
     cloneLimit:n=>`Umefikia kikomo cha sauti ${n} za clone. Futa moja ili kuongeza nyingine.`,
     cloneFull:"Nafasi za clone zimejaa kwa sasa. Jaribu tena baadaye, au tuandikie kupitia Msaada wa live chat.",
@@ -670,12 +671,12 @@ const T = {
     recStart:"Anza kurekodi", recStop:"Simamisha kurekodi", recIdle:"Bonyeza kitufe uanze", recGoing:"Inarekodi… soma maandishi", recShort:n=>`Fupi mno. Rekodi angalau sekunde ${n}.`, recReady:"Sikiliza, kisha tengeneza sauti yako. Unaweza kurekodi tena.",
     recSend:"Tengeneza sauti yangu", recSending:"Inatengeneza sauti yako…",
     recNoMic:"Hatukuweza kufungua kipaza sauti. Ruhusu SautiPlus kutumia kipaza sauti (microphone) kisha ujaribu tena.",
-    recNeedApp:"Toleo hili la app haliwezi kurekodi sauti. Pakia faili la sauti yako hapa chini, au pakua toleo jipya kwenye alikaapp.github.io/sautiplus.",
+    recNeedApp:"Toleo hili la app haliwezi kurekodi sauti. Pakia faili la sauti yako hapa chini, au pakua toleo jipya kwenye sautiplus.co.tz.",
     recScriptLang:"Lugha ya maandishi ya kusoma", recUpload:"Pakia faili la sauti", recUploadHint:"MP3, WAV, M4A, AAC, OGG, FLAC au WEBM. Hadi MB 8.",
     recTooBig:"Faili ni kubwa mno. Chagua faili lisilozidi MB 8 (takriban dakika 1 hadi 3 za sauti).", recBadFile:"Faili hili si la sauti. Chagua MP3, WAV, M4A, AAC, OGG, FLAC au WEBM.",
     recFileReady:"Faili limepokelewa. Sikiliza, kisha tengeneza sauti yako.",
     voicePicked:v=>`Sauti: ${v}`, exprPicked:e=>`Hisia: ${e}`,
-    exprSub:"Hisia hii itatumika kwenye mswada mzima. Bonyeza “Hisia za AI” kuweka hisia tofauti kwa kila sentensi.",
+    exprSub:"Hisia hii itatumika kwenye script nzima. Bonyeza “Hisia za AI” kuweka hisia tofauti kwa kila sentensi.",
     autoDone:"Hisia zimewekwa kwa kila sentensi. Unaweza kuzihariri.",
     plansSub:"Chagua kifurushi kinachokufaa.", continue:"Endelea",
     planWhat:p=>p.clones ? `Dakika ${p.sec/60} kwa mwezi · sauti ${p.clones} za clone` : `Dakika ${p.sec/60} · takriban sauti ${p.sec/30} za sekunde 30`,
@@ -705,14 +706,15 @@ const T = {
     share:"Tuma / Hifadhi", ok:"Sawa",
     noAudio:"Sauti hii haipo tena kwenye simu hii. Bonyeza Rudia ili kuitengeneza upya.",
     trialCap:"Majaribio ya bure yamejaa kwa leo. Jaribu tena kesho au nunua kifurushi.",
-    request:x=>`Omba kifurushi · ${x}`,
-    payInfo:"Malipo ya moja kwa moja kwa simu yanakuja hivi karibuni. Kwa sasa, tuma ombi lako nasi tutawasiliana nawe kukamilisha malipo.",
-    payRequested:p=>`Ombi lako la kifurushi cha ${p} limepokelewa. Tutawasiliana nawe kupitia simu yako kukamilisha malipo. Dakika zitaongezwa mara malipo yatakapothibitishwa.`,
+    payWa:(p,x)=>`Lipia ${p} · ${x}`, payWaHint:"Utapelekwa WhatsApp na ujumbe ulioandikwa tayari. Utume, kisha utapata njia za malipo.",
+    paySent:p=>`Tuma ujumbe uliofunguka kwenye WhatsApp ili upate njia za malipo. Dakika za ${p} zitaongezwa mara malipo yakithibitishwa.`,
+    payAgain:"Fungua WhatsApp tena", payNumber:n=>`WhatsApp haijafunguka? Tuandikie kwenye ${n}.`,
+    waMsg:(p,u)=>`Habari Sauti Plus! Nataka kulipia kifurushi cha ${p.name.toUpperCase()}.\nBei: TSh ${p.price.toLocaleString("en-US")}\nDakika: ${p.sec/60}${p.clones ? " kwa mwezi" : ""}\nJina: ${u.name||""}\nBarua pepe ya akaunti: ${u.email||""}\nNaomba njia za malipo.`,
     payPending:p=>`Ombi lako la kifurushi cha ${p} linasubiri uthibitisho wa malipo.`,
     paidOk:"Malipo yamethibitishwa. Dakika zimeongezwa!",
     selCount:n=>`${n} imechaguliwa`, delTitleN:n=>n===1?"Futa ujumbe huu?":`Futa jumbe ${n}?`, selDelAsk:n=>n===1?"Ujumbe 1 utafutwa. Faili la sauti litaondolewa pia.":`Jumbe ${n} zitafutwa. Faili za sauti zitaondolewa pia.`,
     delChat:"Futa mazungumzo haya", delChatAsk:n=>`Futa mazungumzo "${n}" pamoja na sauti zake zote? Haiwezi kurudishwa.`,
-    copyScript:"Nakili mswada", seek:"Sogeza sauti",
+    copyScript:"Nakili script", seek:"Sogeza sauti",
     autoWait:"AI inachagua hisia…", autoFail:"Hisia za AI hazikupatikana sasa hivi. Zimewekwa kwa kanuni rahisi.",
     communityVoices:"Sauti za jamii", communityDesc:"Sauti iliyoshirikiwa na mtumiaji",
     shareVoice:"Shiriki sauti hii na wote", shareAsk:n=>`Tuma ombi la kuchapisha sauti "${n}" ili watumiaji wote waitumie? Timu ya SautiPlus itakagua kwanza.`,
@@ -726,7 +728,7 @@ const T = {
     placeholder:"Write your script here…", scriptAria:"Script to read",
     changeVoice:"Change voice", chooseExpr:"Choose expression", autoExpr:"Auto-expression", autoExprAria:"Automatically add an expression to each sentence",
     generate:"Generate voice over", history:"History", language:"Language", buy:"Buy a package", logout:"Log out",
-    packages:"Packages", trial:"Free trial", popular:"Popular",
+    packages:"Packages", trial:"Free trial", popular:"Recommended",
     generating:v=>`Generating ${v}'s voice…`,
     download:"Download", dlOk:"Download MP3", dlNo:"Available once the real AI voice is connected", redo:"Redo", copy:"Copy",
     histEmpty:"Your voice overs will appear here.",
@@ -737,7 +739,7 @@ const T = {
     voicesSw:"These voices read Kiswahili with correct pronunciation.", voicesEn:"These voices read English naturally.",
     sample:"Listen to", stopSample:"Stop",
     unlimited:"Unlimited", fullAccess:"Full access, no limits",
-    agreeTo:"I agree to the", termsName:"Terms and Conditions", needTerms:"Agree to the Terms and Conditions to create an account.", termsDate:"Last updated: 10 October 2026",
+    agreeTo:"I agree to the", termsName:"Terms and Conditions", needTerms:"Agree to the Terms and Conditions to create an account.", termsDate:"Last updated: 16 December 2026",
     terms:[
       ["1. About these terms", "By creating an account or using SautiPlus AI, you agree to these terms and conditions. If you do not agree, please do not use the app."],
       ["2. Your account", "Give correct details (name, email and phone number) and keep your password safe. You are responsible for everything done in your account. You must be 18 or older, or have the permission of a parent or guardian."],
@@ -748,7 +750,7 @@ const T = {
       ["7. Your information", "We keep your name, email, phone number and usage history to run the service. Your scripts and support messages are sent to our AI technology providers to make the audio and the answers. We use your phone number to contact you about your account and payments. We do not sell your information."],
       ["8. The service", "The service is provided as it is. We may change, pause or improve it. AI voices can mispronounce words. As far as the law allows, we are not responsible for indirect losses from using the service."],
       ["9. Ending", "We may suspend or close an account that breaks these terms. You may stop using the app at any time."],
-      ["10. Changes and law", "We may update these terms; continuing to use the app means you accept them. These terms are governed by the laws of the United Republic of Tanzania. For questions, use Live chat support in the app."],
+      ["10. Changes and law", "We may update these terms; continuing to use the app means you accept them. These terms are governed by the laws of the United Republic of Tanzania. For questions, use Live chat support in the app, or WhatsApp 0689 417 045."],
     ],
     cloneTermsTitle:"Voice cloning terms", cloneTermsIntro:"Before you clone a voice, confirm the following:",
     cloneTerms:[
@@ -776,7 +778,7 @@ const T = {
     recStart:"Start recording", recStop:"Stop recording", recIdle:"Tap the button to start", recGoing:"Recording… read the text", recShort:n=>`Too short. Record at least ${n} seconds.`, recReady:"Listen, then make your voice. You can record again.",
     recSend:"Make my voice", recSending:"Making your voice…",
     recNoMic:"We couldn't open the microphone. Allow SautiPlus to use the microphone, then try again.",
-    recNeedApp:"This version of the app can't record a voice. Upload an audio file of your voice below, or download the new version at alikaapp.github.io/sautiplus.",
+    recNeedApp:"This version of the app can't record a voice. Upload an audio file of your voice below, or download the new version at sautiplus.co.tz.",
     recScriptLang:"Language of the text to read", recUpload:"Upload an audio file", recUploadHint:"MP3, WAV, M4A, AAC, OGG, FLAC or WEBM. Up to 8 MB.",
     recTooBig:"The file is too big. Choose a file of 8 MB or less (about 1 to 3 minutes of voice).", recBadFile:"This is not an audio file. Choose MP3, WAV, M4A, AAC, OGG, FLAC or WEBM.",
     recFileReady:"File received. Listen, then make your voice.",
@@ -811,9 +813,10 @@ const T = {
     share:"Share / Save", ok:"OK",
     noAudio:"This audio is no longer on this phone. Tap Redo to make it again.",
     trialCap:"Free trials are full for today. Try again tomorrow or buy a package.",
-    request:x=>`Request package · ${x}`,
-    payInfo:"Paying directly from your phone is coming soon. For now, send your request and we will contact you to complete the payment.",
-    payRequested:p=>`We received your request for the ${p} package. We will contact you on your phone to complete the payment. Your minutes are added as soon as the payment is confirmed.`,
+    payWa:(p,x)=>`Pay for ${p} · ${x}`, payWaHint:"WhatsApp opens with your message already written. Send it and you get the ways to pay.",
+    paySent:p=>`Send the message that opened in WhatsApp to get the ways to pay. Your ${p} minutes are added as soon as the payment is confirmed.`,
+    payAgain:"Open WhatsApp again", payNumber:n=>`WhatsApp didn't open? Write to us on ${n}.`,
+    waMsg:(p,u)=>`Hello Sauti Plus! I want to pay for the ${p.name.toUpperCase()} package.\nPrice: TSh ${p.price.toLocaleString("en-US")}\nMinutes: ${p.sec/60}${p.clones ? " a month" : ""}\nName: ${u.name||""}\nAccount email: ${u.email||""}\nPlease send me the ways to pay.`,
     payPending:p=>`Your request for the ${p} package is waiting for payment confirmation.`,
     paidOk:"Payment confirmed. Your minutes have been added!",
     selCount:n=>`${n} selected`, delTitleN:n=>n===1?"Delete this message?":`Delete ${n} messages?`, selDelAsk:n=>n===1?"1 message will be deleted. Its audio file is removed too.":`${n} messages will be deleted. Their audio files are removed too.`,
@@ -1671,8 +1674,12 @@ $("exprList").addEventListener("click", e=>{
 });
 $("exprChip").onclick=openExpr;
 
-/* ---------- plans + payment ---------- */
-let pick = { plan:"starter", pay:"M-Pesa" };
+/* ---------- plans + payment ----------
+   Paying happens on WhatsApp: the pay button opens a chat with SautiPlus with the chosen package already written.
+   The request is also saved on the server, so it shows in the admin panel (Payments) and can be approved there. */
+let pick = { plan:"starter" };
+const waLink = p => `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(t("waMsg", p, S.user || {}))}`;
+const payLabel = () => { const p = planOf(pick.plan); return t("payWa", p.name, money(p.price)); };
 function openPlans(reason){
   $("planTitle").textContent=t("packages");
   $("planBody").innerHTML =
@@ -1681,45 +1688,24 @@ function openPlans(reason){
     PLANS.map(p=>`<button class="plan ${p.id===pick.plan?"sel":""}" data-plan="${p.id}">
       <b>${p.name}${p.popular?`<span class="tag">${t("popular")}</span>`:""}</b><span class="price">${money(p.price)}</span>
       <span class="what">${t("planWhat", p)}</span></button>`).join("") +
-    `<button class="gold-btn" id="toPay">${t("continue")}</button>`;
+    `<button class="gold-btn" id="payBtn">${esc(payLabel())}</button><p class="sub">${t("payWaHint")}</p>`;
   openSheet("planSheet");
 }
-function openPay(){
-  const p=planOf(pick.plan);
-  $("planTitle").textContent=t("payFor", p.name);
-  $("planBody").innerHTML = `
-    <p class="sub">${t("planWhat", p)}</p>
-    <div class="pay-grid">${PAYS.map(x=>`<button class="pay ${x===pick.pay?"sel":""}" data-pay="${x}">${x}</button>`).join("")}</div>
-    <form id="payForm" class="field" novalidate>
-      <label for="phone">${t("phone")}</label>
-      <input id="phone" inputmode="tel" autocomplete="tel" placeholder="07XX XXX XXX" value="${esc(/^\+255/.test(S.user?.phone||"") ? S.user.phone : "")}">
-    </form>
-    ${priceNote()}<div class="demo-flag">${t("payInfo")}</div>
-    <button class="gold-btn" id="payBtn">${t("request", money(p.price))}</button>
-    <button class="act" id="backPlans" style="align-self:center">${t("backPlans")}</button>`;
-}
 $("planBody").addEventListener("click", e=>{
-  const pl=e.target.closest("[data-plan]"); if(pl){ pick.plan=pl.dataset.plan; document.querySelectorAll(".plan").forEach(b=>b.classList.toggle("sel",b===pl)); return; }
-  if(e.target.closest("#toPay")){ openPay(); return; }
-  const py=e.target.closest("[data-pay]"); if(py){ pick.pay=py.dataset.pay; document.querySelectorAll(".pay").forEach(b=>b.classList.toggle("sel",b===py)); return; }
-  if(e.target.closest("#backPlans")){ openPlans(); return; }
+  const pl=e.target.closest("[data-plan]"); if(pl){ pick.plan=pl.dataset.plan; document.querySelectorAll(".plan").forEach(b=>b.classList.toggle("sel",b===pl)); $("payBtn").textContent=payLabel(); return; }
   if(e.target.closest("#payDone")){ closeAll(); return; }
   if(e.target.closest("#payBtn")) pay();
 });
-$("planBody").addEventListener("submit", e=>{ e.preventDefault(); pay(); });
-// Sends a payment request. Minutes are added by the admin once the money has arrived.
-async function pay(){
-  const phone=($("phone").value||"").replace(/\s+/g,"");
-  if(!/^(\+?255|0)[67]\d{8}$/.test(phone)){ toast(t("badPhone")); $("phone").focus(); return; }
-  const p=planOf(pick.plan), btn=$("payBtn");
-  btn.disabled=true;
-  try{
-    const r = await api("/purchase", { planId:p.id, method:pick.pay, phone });
-    if(r.status===401) return sessionEnded();
-    if(!r.ok) throw new Error("server");
-    S.pendingPlan=p.id; save();
-    $("planBody").innerHTML = `<p class="okmsg">${t("payRequested", p.name)}</p><button class="gold-btn" id="payDone">${t("ok")}</button>`;
-  }catch(e){ btn.disabled=false; toast(t("e_offline")); }
+// Minutes are added by the admin once the money has arrived.
+function pay(){
+  const p=planOf(pick.plan), url=waLink(p);
+  window.open(url, "_blank"); // straight from the tap: browsers block windows that open later
+  $("planTitle").textContent=t("payFor", p.name);
+  $("planBody").innerHTML = `<p class="okmsg">${t("paySent", p.name)}</p>
+    <a class="gold-btn" href="${esc(url)}" target="_blank" rel="noopener" style="text-decoration:none">${t("payAgain")}</a>
+    <p class="sub">${t("payNumber", WA_SHOWN)}</p><button class="act" id="payDone" style="align-self:center">${t("close")}</button>`;
+  api("/purchase", { planId:p.id, method:"WhatsApp", phone:S.user?.phone || "" })
+    .then(r=>{ if(r.status===401) sessionEnded(); else if(r.ok){ S.pendingPlan=p.id; save(); } }).catch(()=>{});
 }
 
 /* ---------- login ---------- */

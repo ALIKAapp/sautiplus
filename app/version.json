@@ -1,10 +1,10 @@
 {
-  "web": "1.6.3",
-  "bundleUrl": "https://alikaapp.github.io/sautiplus/app/sautiplus-1.6.3.zip",
-  "checksum": "7506fa699c19d97d8133b17aab0c527262652ac4425d0433791d6fc6c5c79428",
+  "web": "1.7.0",
+  "bundleUrl": "https://sautiplus.co.tz/app/sautiplus-1.7.0.zip",
+  "checksum": "0daf90750c6cd43f738b07732e966596e0e6d6305b9c2aeaf52a1047159bc54a",
   "minApk": 3,
   "apkBuild": 4,
   "apkVersion": "1.3",
   "apkBytes": 6065980,
-  "apkUrl": "https://alikaapp.github.io/sautiplus/download/SautiPlus-AI.apk"
+  "apkUrl": "https://sautiplus.co.tz/download/SautiPlus-AI.apk"
 }
