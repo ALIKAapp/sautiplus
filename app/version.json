@@ -1,7 +1,7 @@
 {
-  "web": "1.7.0",
-  "bundleUrl": "https://sautiplus.co.tz/app/sautiplus-1.7.0.zip",
-  "checksum": "0daf90750c6cd43f738b07732e966596e0e6d6305b9c2aeaf52a1047159bc54a",
+  "web": "1.7.1",
+  "bundleUrl": "https://sautiplus.co.tz/app/sautiplus-1.7.1.zip",
+  "checksum": "2649a7e22a7ebdc48caee0129127a38276da7c2593ccf0059ab652d5c703192d",
   "minApk": 3,
   "apkBuild": 4,
   "apkVersion": "1.3",

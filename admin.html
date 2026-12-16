@@ -365,7 +365,7 @@ function hbars(el, rows, label){
 
 /* overview */
 async function loadOverview(){
-  const { stats:s, eleven, elevenConfigured, model } = await api("/admin/api/overview");
+  const { stats:s, eleven, elevenConfigured, model, trialCap } = await api("/admin/api/overview");
   $("tUsers").innerHTML =
     tile("Total users", n(s.users_total), `+${n(s.users_new_7d)} this week`) +
     tile("Active (7 days)", n(s.users_active_7d), `${n(s.users_active_30d)} in 30 days`) +
@@ -377,7 +377,7 @@ async function loadOverview(){
     tile("Voice overs made", n(s.gens_total), `${n(s.gens_7d)} this week`) +
     tile("Minutes generated", mins(s.seconds_total)) +
     tile("Characters sent to ElevenLabs", n(s.chars_30d), "last 30 days") +
-    tile("Free-trial characters today", n(s.trial_chars_today), "daily safety limit: 6,000") +
+    tile("Free-trial characters today", n(s.trial_chars_today), `daily safety limit: ${n(trialCap ?? 6000)}`) +
     tile("Failed (7 days)", n(s.failed_7d), s.failed_7d ? "check your ElevenLabs credits / key" : "all good");
 
   renderCredits({ eleven, elevenConfigured, model });
